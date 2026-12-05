@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:vendas_app/src/features/cart/cart_viewmodel.dart';
 import 'package:vendas_app/src/features/product/product_viewmodel.dart';
+import 'package:vendas_app/src/features/product/widgets/product_card.dart';
 import 'package:vendas_app/src/features/cart/widgets/cart_bottom_banner.dart';
 
 class ProductListPage extends StatelessWidget {
@@ -10,7 +10,6 @@ class ProductListPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final productViewModel = context.watch<ProductViewModel>();
-    final cartViewModel = context.read<CartViewModel>();
 
     return Scaffold(
       appBar: AppBar(
@@ -26,7 +25,6 @@ class ProductListPage extends StatelessWidget {
       ),
       body: Column(
         children: [
-          // Filtros de Categoria (Chips horizontais)
           SizedBox(
             height: 60,
             child: ListView.builder(
@@ -49,53 +47,24 @@ class ProductListPage extends StatelessWidget {
               },
             ),
           ),
-          // Lista de Produtos
           Expanded(
             child: productViewModel.products.isEmpty
                 ? const Center(child: Text('Nenhum produto cadastrado.'))
-                : ListView.builder(
+                : GridView.builder(
+                    padding: const EdgeInsets.all(12.0),
+                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                      // Largura máxima de cada card: o Flutter calcula
+                      // quantas colunas cabem na largura disponível.
+                      maxCrossAxisExtent: 220,
+                      // largura / altura de cada card.
+                      childAspectRatio: 0.7,
+                      crossAxisSpacing: 12,
+                      mainAxisSpacing: 12,
+                    ),
                     itemCount: productViewModel.products.length,
                     itemBuilder: (context, index) {
                       final product = productViewModel.products[index];
-                      return ListTile(
-                        leading: SizedBox(
-                          width: 50,
-                          height: 50,
-                          child: product.imageUrl.isNotEmpty
-                              ? Image.network(
-                                  product.imageUrl,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) =>
-                                      const Icon(Icons.broken_image, size: 40),
-                                )
-                              : const Icon(Icons.image, size: 40),
-                        ),
-                        title: Text(product.name),
-                        subtitle: Text(
-                          'R\$ ${product.price.toStringAsFixed(2)} | ${product.category}',
-                        ),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: Icon(
-                                product.isFavorite
-                                    ? Icons.favorite
-                                    : Icons.favorite_border,
-                                color: product.isFavorite ? Colors.red : null,
-                              ),
-                              onPressed: () =>
-                                  productViewModel.toggleFavorite(product.id),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.add_shopping_cart, color: Colors.blue),
-                              onPressed: () {
-                                cartViewModel.addToCart(product);
-                              },
-                            ),
-                          ],
-                        ),
-                      );
+                      return ProductCard(product: product);
                     },
                   ),
           ),
