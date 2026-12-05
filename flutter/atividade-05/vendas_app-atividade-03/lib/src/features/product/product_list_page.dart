@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:vendas_app/src/features/cart/cart_viewmodel.dart';
 import 'package:vendas_app/src/features/product/product_viewmodel.dart';
 import 'package:vendas_app/src/features/product/widgets/product_card.dart';
 import 'package:vendas_app/src/features/cart/widgets/cart_bottom_banner.dart';
@@ -10,6 +11,7 @@ class ProductListPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final productViewModel = context.watch<ProductViewModel>();
+    final cartViewModel = context.read<CartViewModel>();
 
     return Scaffold(
       appBar: AppBar(
@@ -64,7 +66,26 @@ class ProductListPage extends StatelessWidget {
                     itemCount: productViewModel.products.length,
                     itemBuilder: (context, index) {
                       final product = productViewModel.products[index];
-                      return ProductCard(product: product);
+                      return ProductCard(
+                        product: product,
+                        onToggleFavorite: () =>
+                            productViewModel.toggleFavorite(product.id),
+                        onAddToCart: () {
+                          cartViewModel.addToCart(product);
+                          // Feedback rápido; hideCurrentSnackBar evita que
+                          // cliques seguidos formem uma fila de avisos.
+                          ScaffoldMessenger.of(context)
+                            ..hideCurrentSnackBar()
+                            ..showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  '${product.name} adicionado ao carrinho',
+                                ),
+                                duration: const Duration(seconds: 1),
+                              ),
+                            );
+                        },
+                      );
                     },
                   ),
           ),

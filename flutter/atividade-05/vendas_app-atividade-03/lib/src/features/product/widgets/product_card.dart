@@ -4,12 +4,20 @@ import 'package:vendas_app/src/models/product_model.dart';
 
 /// Card de um produto exibido na grade do catálogo.
 ///
-/// Mostra a imagem, o nome e o preço. É um widget "burro": só recebe o
-/// produto e desenha. Quem decide o que fazer com ele é a tela que o usa.
+/// Mostra a imagem, o nome, o preço e os botões de favorito e carrinho.
+/// É um widget "burro": não conhece Provider nem ViewModel. Só desenha e
+/// avisa a tela (pelos callbacks) quando o usuário toca em um botão.
 class ProductCard extends StatelessWidget {
   final ProductModel product;
+  final VoidCallback onToggleFavorite;
+  final VoidCallback onAddToCart;
 
-  const ProductCard({super.key, required this.product});
+  const ProductCard({
+    super.key,
+    required this.product,
+    required this.onToggleFavorite,
+    required this.onAddToCart,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,10 +32,11 @@ class ProductCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // A imagem ocupa todo o espaço que sobrar depois do texto.
+          // A imagem ocupa todo o espaço que sobrar depois do texto
+          // e dos botões.
           Expanded(child: _buildImage()),
           Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
@@ -49,6 +58,50 @@ class ProductCard extends StatelessWidget {
               ],
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Tooltip(
+                  message: product.isFavorite
+                      ? 'Remover dos favoritos'
+                      : 'Adicionar aos favoritos',
+                  child: IconButton(
+                    onPressed: onToggleFavorite,
+                    iconSize: 20,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 36,
+                      height: 36,
+                    ),
+                    icon: Icon(
+                      product.isFavorite
+                          ? Icons.favorite
+                          : Icons.favorite_border,
+                      color: product.isFavorite ? Colors.red : null,
+                    ),
+                  ),
+                ),
+                Tooltip(
+                  message: 'Adicionar ao carrinho',
+                  child: IconButton(
+                    onPressed: onAddToCart,
+                    iconSize: 20,
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints.tightFor(
+                      width: 36,
+                      height: 36,
+                    ),
+                    icon: Icon(
+                      Icons.add_shopping_cart,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -63,7 +116,8 @@ class ProductCard extends StatelessWidget {
       product.imageUrl,
       fit: BoxFit.cover,
       errorBuilder: (context, error, stackTrace) => const _ImagePlaceholder(),
-     
+      // Chamado enquanto a imagem carrega. Quando termina,
+      // loadingProgress vem null e devolvemos a própria imagem (child).
       loadingBuilder: (context, child, loadingProgress) {
         if (loadingProgress == null) return child;
 
@@ -82,7 +136,8 @@ class ProductCard extends StatelessWidget {
   }
 }
 
-
+/// Alternativa visual exibida quando o produto não tem imagem ou ela
+/// não pôde ser carregada. Preenche toda a área da imagem.
 class _ImagePlaceholder extends StatelessWidget {
   const _ImagePlaceholder();
 
