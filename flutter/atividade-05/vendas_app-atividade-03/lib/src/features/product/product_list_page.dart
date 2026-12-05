@@ -8,6 +8,37 @@ import 'package:vendas_app/src/features/cart/widgets/cart_bottom_banner.dart';
 class ProductListPage extends StatelessWidget {
   const ProductListPage({super.key});
 
+  Future<void> _showSortDialog(
+    BuildContext context,
+    ProductViewModel viewModel,
+  ) async {
+    const labels = {
+      ProductSortOption.nameAsc: 'Nome (A-Z)',
+      ProductSortOption.nameDesc: 'Nome (Z-A)',
+      ProductSortOption.priceAsc: 'Preço (Menor para Maior)',
+      ProductSortOption.priceDesc: 'Preço (Maior para Menor)',
+    };
+
+    final selected = await showDialog<ProductSortOption>(
+      context: context,
+      builder: (dialogContext) => SimpleDialog(
+        title: const Text('Ordenar por:'),
+        children: labels.entries
+            .map(
+              (entry) => SimpleDialogOption(
+                onPressed: () => Navigator.pop(dialogContext, entry.key),
+                child: Text(entry.value),
+              ),
+            )
+            .toList(),
+      ),
+    );
+
+    if (selected != null) {
+      viewModel.sortBy(selected);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final productViewModel = context.watch<ProductViewModel>();
@@ -18,6 +49,11 @@ class ProductListPage extends StatelessWidget {
         title: const Text('Produtos'),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.sort),
+            onPressed: () => _showSortDialog(context, productViewModel),
+            tooltip: 'Ordenar produtos',
+          ),
           IconButton(
             icon: const Icon(Icons.add),
             onPressed: () => Navigator.pushNamed(context, '/products/form'),
