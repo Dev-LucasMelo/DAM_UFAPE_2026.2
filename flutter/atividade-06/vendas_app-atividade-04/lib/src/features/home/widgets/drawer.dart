@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:vendas_app/src/features/theme/theme_viewmodel.dart';
 
 class CustomDrawer extends StatelessWidget {
   const CustomDrawer({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final themeViewModel = context.watch<ThemeViewModel>();
+
     return Drawer(
       child: ListView(
         padding: EdgeInsets.zero,
@@ -45,6 +49,15 @@ class CustomDrawer extends StatelessWidget {
             onTap: () {
               Navigator.pushNamed(context, '/orders');
             },
+          ),
+          Divider(),
+          SwitchListTile(
+            title: Text('Modo escuro'),
+            secondary: Icon(
+              themeViewModel.isDark ? Icons.dark_mode : Icons.light_mode,
+            ),
+            value: themeViewModel.isDark,
+            onChanged: themeViewModel.setDarkMode,
           ),
         ],
       ),
