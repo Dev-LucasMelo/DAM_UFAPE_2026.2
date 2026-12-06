@@ -45,7 +45,7 @@ List<SingleChildWidget> get appProviders {
       create: (_) => CartViewModel(orderRepository),
     ),
     ChangeNotifierProvider(
-      create: (_) => ThemeViewModel(),
+      create: (_) => ThemeViewModel()..load(),
     ),
   ];
 }
