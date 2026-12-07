@@ -1,6 +1,7 @@
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
-import 'package:vendas_app/src/data/datasources/local/category/category_memory_local_datasource.dart';
+import 'package:vendas_app/src/data/datasources/local/app_database.dart';
+import 'package:vendas_app/src/data/datasources/local/category/category_sqlite_local_datasource.dart';
 import 'package:vendas_app/src/data/datasources/local/client/client_memory_local_datasource.dart';
 import 'package:vendas_app/src/data/datasources/local/order/order_memory_local_datasource.dart';
 import 'package:vendas_app/src/data/datasources/local/product/product_memory_local_datasource.dart';
@@ -20,7 +21,7 @@ List<SingleChildWidget> get appProviders {
   final clientDatasource = ClientMemoryLocalDatasource();
   final productDatasource = ProductMemoryLocalDatasource();
   final orderDatasource = OrderMemoryLocalDatasource();
-  final categoryDatasource = CategoryMemoryLocalDatasource();
+  final categoryDatasource = CategorySqliteLocalDatasource(AppDatabase.instance);
 
   // Inicialização de Repositories
   final clientRepository = ClientRepositoryImpl(clientDatasource);
